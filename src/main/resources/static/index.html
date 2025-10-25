@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fancy Bike Number Checker</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --asphalt: #1c1c1c;
+            --neon-green: #00ff99;
+            --neon-red: #ff3b3b;
+            --steel: #2e2e2e;
+        }
+        body {
+            margin: 0;
+            font-family: 'Orbitron', sans-serif;
+            background: var(--asphalt);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: url('https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1400&q=60');
+            background-size: cover;
+            background-position: center;
+            backdrop-filter: brightness(0.65);
+        }
+
+        .container {
+            background: rgba(0,0,0,0.7);
+            padding: 2.5rem 2rem;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0,255,153,0.3);
+            max-width: 360px;
+            width: 90%;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            color: var(--neon-green);
+            text-transform: uppercase;
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 0.7rem;
+            font-size: 1.2rem;
+            border: 2px solid var(--steel);
+            border-radius: 10px;
+            background: #111;
+            color: #fff;
+            text-align: center;
+            outline: none;
+            letter-spacing: 2px;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 10px var(--neon-green);
+        }
+
+        button {
+            margin-top: 1.2rem;
+            padding: 0.7rem 2rem;
+            font-size: 1rem;
+            border: none;
+            border-radius: 12px;
+            background: var(--neon-green);
+            color: #000;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 12px var(--neon-green);
+        }
+
+        .rating-box {
+            margin-top: 1.8rem;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+        }
+
+        .gauge {
+            margin: 1rem auto 0;
+            width: 200px;
+            height: 100px;
+            background: linear-gradient(to top, var(--steel), #000);
+            border-top-left-radius: 200px;
+            border-top-right-radius: 200px;
+            position: relative;
+            overflow: hidden;
+        }
+        .needle {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 4px;
+            height: 100%;
+            background: var(--neon-red);
+            transform-origin: bottom center;
+            transform: rotate(-90deg);
+            transition: transform 0.8s ease-out;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Fancy Bike Number</h1>
+    <input type="text" id="number-input" maxlength="4" placeholder="Enter 4-digit number" />
+    <br>
+    <button onclick="checkFancy()">Check</button>
+
+    <div class="rating-box" id="result">Ready to Ride!</div>
+
+    <div class="gauge">
+        <div class="needle" id="needle"></div>
+    </div>
+</div>
+
+<script>
+    async function checkFancy() {
+        const number = document.getElementById('number-input').value.trim();
+        if (!/^\d{4}$/.test(number)) {
+            alert('Please enter exactly 4 digits.');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/fancy/rate?number=' + number);
+            if (!response.ok) throw new Error();
+            const rating = await response.text();
+
+            // Display rating text
+            const result = document.getElementById('result');
+            result.innerText = `Fanciness Rating: ${rating}%`;
+
+            // Move gauge needle (-90deg = 0%, 90deg = 100%)
+            const angle = -90 + (rating/100)*180;
+            document.getElementById('needle').style.transform = `rotate(${angle}deg)`;
+        } catch {
+            document.getElementById('result').innerText = 'Error fetching rating';
+        }
+    }
+</script>
+</body>
+</html>
